@@ -1,221 +1,610 @@
-<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>笔记</title><meta name="author" content="不急"><meta name="copyright" content="不急"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="记录每天学习内容">
-<meta property="og:type" content="website">
-<meta property="og:title" content="笔记">
-<meta property="og:url" content="https://spiritfarer-png.github.io/index.html">
-<meta property="og:site_name" content="笔记">
-<meta property="og:description" content="记录每天学习内容">
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>不急的博客</title>
+  <meta name="keywords" content="">
+  <meta name="description" content="不急的博客">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="description" content="同步加载方法因为AB包重复加载会报错，所以使用字典来存储加载过的AB包，避免重复加载 因为实际发布的时候，游戏会在不同平台上（决定主包名字不同），AB包放到位置可能也会不同所以把放AB包的位置，和平台写成公共属性，拼接得到路径传入加载AB包 以及加载加载资源有三种重载方法，在Lua里用不了泛型，所以得把三种方法都写了 综上所述，同步加载方法的代码如下     &#x2F;&#x2F;因为AB包重复加载会报错">
+<meta property="og:type" content="article">
+<meta property="og:title" content="3.AB包资源管理器">
+<meta property="og:url" content="https://spiritfarer-png.github.io/2026/12/11/3.AB%E5%8C%85%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E5%99%A8/index.html">
+<meta property="og:site_name" content="不急的博客">
+<meta property="og:description" content="同步加载方法因为AB包重复加载会报错，所以使用字典来存储加载过的AB包，避免重复加载 因为实际发布的时候，游戏会在不同平台上（决定主包名字不同），AB包放到位置可能也会不同所以把放AB包的位置，和平台写成公共属性，拼接得到路径传入加载AB包 以及加载加载资源有三种重载方法，在Lua里用不了泛型，所以得把三种方法都写了 综上所述，同步加载方法的代码如下     &#x2F;&#x2F;因为AB包重复加载会报错">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://spiritfarer-png.github.io/img/NoHurry.jpg">
+<meta property="article:published_time" content="2026-12-11T14:04:57.000Z">
+<meta property="article:modified_time" content="2026-12-11T14:06:27.583Z">
 <meta property="article:author" content="不急">
+<meta property="article:tag" content="AB包资源管理器">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://spiritfarer-png.github.io/img/NoHurry.jpg"><script type="application/ld+json">{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "笔记",
-  "alternateName": [
-    "spiritfarer-png.github.io"
-  ],
-  "url": "https://spiritfarer-png.github.io/"
-}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://spiritfarer-png.github.io/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
-    (() => {
-      
-    const saveToLocal = {
-      set: (key, value, ttl) => {
-        const data = { value }
 
-        if (ttl != null) {
-          data.expiry = Date.now() + ttl * 86400000
-        }
 
-        localStorage.setItem(key, JSON.stringify(data))
-      },
-      get: key => {
-        const itemStr = localStorage.getItem(key)
-        if (!itemStr) return
+<link rel="icon" href="/imges/favicon.ico">
 
-        try {
-          const data = JSON.parse(itemStr)
+<link href="/css/style.css?v=1.1.0" rel="stylesheet">
 
-          if (data.expiry && Date.now() > data.expiry) {
-            localStorage.removeItem(key)
-            return
-          }
+<link href="/css/hl_theme/atom-light.css?v=1.1.0" rel="stylesheet">
 
-          return data.value
-        } catch {
-          localStorage.removeItem(key)
-        }
-      }
-    }
+<link href="//cdn.jsdelivr.net/npm/animate.css@4.1.0/animate.min.css" rel="stylesheet">
 
-    const scriptCache = new Map()
-    const cssCache = new Map()
-    window.btf = {
-      saveToLocal,
-      getScript: (url, attr = {}) => {
-        if (scriptCache.has(url)) {
-          return scriptCache.get(url)
-        }
+<script src="//cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script>
+<script src="/js/titleTip.js?v=1.1.0" ></script>
 
-        const promise = new Promise((resolve, reject) => {
-          const script = document.createElement('script')
+<script src="//cdn.jsdelivr.net/npm/highlightjs@9.16.2/highlight.pack.min.js"></script>
+<script>
+    hljs.initHighlightingOnLoad();
+</script>
 
-          script.src = url
-          script.async = true
+<script src="//cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
 
-          for (const key in attr) {
-            script.setAttribute(key, attr[key])
-          }
 
-          script.onload = resolve
-          script.onerror = reject
 
-          document.head.appendChild(script)
-        })
+<script src="//cdn.jsdelivr.net/npm/jquery.cookie@1.4.1/jquery.cookie.min.js" ></script>
 
-        scriptCache.set(url, promise)
+<script src="/js/iconfont.js?v=1.1.0" ></script>
 
-        return promise
-      },
-      getCSS: (url, id) => {
-        if (cssCache.has(url)) {
-          return cssCache.get(url)
-        }
+<meta name="generator" content="Hexo 8.1.2"></head>
+<div style="display: none">
+  <input class="theme_disqus_on" value="false">
+  <input class="theme_preload_comment" value="">
+  <input class="theme_blog_path" value="">
+  <input id="theme_shortcut" value="true" />
+  <input id="theme_highlight_on" value="true" />
+  <input id="theme_code_copy" value="true" />
+</div>
 
-        const promise = new Promise((resolve, reject) => {
-          const link = document.createElement('link')
 
-          link.rel = 'stylesheet'
-          link.href = url
 
-          if (id) {
-            link.id = id
-          }
+<body>
+<aside class="nav mobile">
+    <div class="nav-left">
+        <a href="/"
+   class="avatar_target">
+    <img class="avatar"
+         src="/imges/avatar_me.jpg"/>
+</a>
+<div class="author">
+    <span>不急</span>
+</div>
 
-          link.onload = resolve
-          link.onerror = reject
-
-          document.head.appendChild(link)
-        })
-
-        cssCache.set(url, promise)
-
-        return promise
-      },
-      addGlobalFn: (key, fn, name = false, parent = window) => {
-        if (!false && key.startsWith('pjax')) return
-        const globalFn = parent.globalFn || {}
-        globalFn[key] = globalFn[key] || {}
-        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
-        parent.globalFn = globalFn
-      }
-    }
-  
-      
-      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
-      const activateDarkMode = () => {
-        document.documentElement.dataset.theme = 'dark'
-        if (metaThemeColor !== null) {
-          metaThemeColor.setAttribute('content', '#0d0d0d')
-        }
-      }
-      const activateLightMode = () => {
-        document.documentElement.dataset.theme = 'light'
-        if (metaThemeColor !== null) {
-          metaThemeColor.setAttribute('content', '#ffffff')
-        }
-      }
-
-      btf.activateDarkMode = activateDarkMode
-      btf.activateLightMode = activateLightMode
-
-      const theme = saveToLocal.get('theme')
+<div class="icon">
     
-          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
         
-      
-      const asideStatus = saveToLocal.get('aside-status')
-      if (asideStatus !== undefined) {
-        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
-      }
     
-      
-    const detectApple = () => {
-      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
-        document.documentElement.classList.add('apple')
-      }
+        
+            <a title="github"
+               href="https://github.com/spiritfarer-png"
+               target="_blank">
+                
+                    <svg class="iconfont-svg" aria-hidden="true">
+                        <use xlink:href="#icon-github"></use>
+                    </svg>
+                
+            </a>
+        
+    
+        
+    
+        
+    
+        
+    
+        
+    
+        
+    
+        
+    
+        
+    
+        
+    
+        
+    
+        
+    
+        
+    
+        
+            <a title="email"
+               href="mailto:1074172129@qq.com"
+               target="_blank">
+                
+                    <svg class="iconfont-svg" aria-hidden="true">
+                        <use xlink:href="#icon-email"></use>
+                    </svg>
+                
+            </a>
+        
+    
+        
+            <a title="qq"
+               href="http://wpa.qq.com/msgrd?v=3&uin=1074172129&site=qq&menu=yes"
+               target="_blank">
+                
+                    <svg class="iconfont-svg" aria-hidden="true">
+                        <use xlink:href="#icon-qq"></use>
+                    </svg>
+                
+            </a>
+        
+    
+        
+    
+        
+    
+</div>
+
+
+
+
+
+<ul>
+    <li>
+        <div class="all active" data-rel="全部文章">全部文章
+            
+                <small>(9)</small>
+            
+        </div>
+    </li>
+    
+        
+            
+        
+    
+        
+            
+                
+    <li>
+        <div data-rel="框架">
+            <i class="fold iconfont icon-right"></i>
+            框架
+            <small>(6)</small>
+        </div>
+        
+            <ul class="sub hide">
+                
+                    
+    <li>
+        <div data-rel="框架&lt;---&gt;Unity框架">
+            <i class="fold iconfont icon-right"></i>
+            Unity框架
+            <small>(6)</small>
+        </div>
+        
+            <ul class="sub hide">
+                
+                    
+    <li>
+        <div data-rel="框架&lt;---&gt;Unity框架&lt;---&gt;基础框架">
+            
+            基础框架
+            <small>(6)</small>
+        </div>
+        
+    </li>
+
+                
+            </ul>
+        
+    </li>
+
+                
+            </ul>
+        
+    </li>
+
+            
+        
+    
+        
+            
+                
+    <li>
+        <div data-rel="热更新">
+            <i class="fold iconfont icon-right"></i>
+            热更新
+            <small>(3)</small>
+        </div>
+        
+            <ul class="sub hide">
+                
+                    
+    <li>
+        <div data-rel="热更新&lt;---&gt;Lua热更新">
+            
+            Lua热更新
+            <small>(3)</small>
+        </div>
+        
+    </li>
+
+                
+            </ul>
+        
+    </li>
+
+            
+        
+    
+        
+            
+        
+    
+        
+            
+        
+    
+</ul>
+<div class="left-bottom">
+    <div class="menus">
+        
+            
+            
+            
+    </div>
+    <div>
+        
+        <a 
+                                           class="friends">友链</a>
+        
+    </div>
+</div>
+<input type="hidden" id="yelog_site_posts_number" value="9">
+
+<div style="display: none">
+    <span id="busuanzi_value_site_uv"></span>
+    <span id="busuanzi_value_site_pv"></span>
+</div>
+
+    </div>
+    <div class="nav-right">
+        <div class="friends-area">
+    <div class="friends-title">
+        友情链接
+        <i class="iconfont icon-left"></i>
+    </div>
+    <div class="friends-content">
+        <ul>
+            
+            <li><a target="_blank" href="https://space.bilibili.com/79983517/article">唐老狮</a></li>
+            
+        </ul>
+    </div>
+</div>
+        <div class="title-list">
+    <div class="right-top">
+        <div id="default-panel">
+            <i class="iconfont icon-search" data-title="搜索 快捷键 i"></i>
+            <div class="right-title">全部文章</div>
+            <i class="iconfont icon-file-tree" data-title="切换到大纲视图 快捷键 w"></i>
+        </div>
+        <div id="search-panel">
+            <i class="iconfont icon-left" data-title="返回"></i>
+            <input id="local-search-input" autocomplete="off"/>
+            <label class="border-line" for="input"></label>
+            <i class="iconfont icon-case-sensitive" data-title="大小写敏感"></i>
+            <i class="iconfont icon-tag" data-title="标签"></i>
+        </div>
+        <div id="outline-panel" style="display: none">
+            <div class="right-title">大纲</div>
+            <i class="iconfont icon-list" data-title="切换到文章列表"></i>
+        </div>
+    </div>
+
+    <div class="tags-list">
+    <input id="tag-search" />
+    <div class="tag-wrapper">
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>单例模式</a>
+            </li>
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>对象池模块</a>
+            </li>
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>公共Mono模块</a>
+            </li>
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>事件中心模块</a>
+            </li>
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>音效模块</a>
+            </li>
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>资源管理模块</a>
+            </li>
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>AB包依赖</a>
+            </li>
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>AB包资源管理器</a>
+            </li>
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>AB包资源加载</a>
+            </li>
+        
+    </div>
+
+</div>
+
+    
+    <nav id="title-list-nav">
+        
+        
+        <a  class="全部文章 热更新 Lua热更新 "
+           href="/2026/12/11/3.AB%E5%8C%85%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E5%99%A8/"
+           data-tag="AB包资源管理器"
+           data-author="" >
+            <span class="post-title" title="3.AB包资源管理器">3.AB包资源管理器</span>
+            <span class="post-date" title="2026-12-11 22:04:57">2026/12/11</span>
+        </a>
+        
+        
+        <a  class="全部文章 热更新 Lua热更新 "
+           href="/2026/12/10/1.AB%E5%8C%85%E8%B5%84%E6%BA%90%E5%8A%A0%E8%BD%BD/"
+           data-tag="AB包资源加载"
+           data-author="" >
+            <span class="post-title" title="1.AB包资源加载">1.AB包资源加载</span>
+            <span class="post-date" title="2026-12-10 23:07:26">2026/12/10</span>
+        </a>
+        
+        
+        <a  class="全部文章 热更新 Lua热更新 "
+           href="/2026/12/09/2.AB%E5%8C%85%E4%BE%9D%E8%B5%96/"
+           data-tag="AB包依赖"
+           data-author="" >
+            <span class="post-title" title="2.AB包依赖">2.AB包依赖</span>
+            <span class="post-date" title="2026-12-09 23:04:34">2026/12/09</span>
+        </a>
+        
+        
+        <a  class="全部文章 框架 Unity框架 基础框架 "
+           href="/2026/12/03/6-%E9%9F%B3%E6%95%88%E6%A8%A1%E5%9D%97/"
+           data-tag="音效模块"
+           data-author="" >
+            <span class="post-title" title="6.音效模块">6.音效模块</span>
+            <span class="post-date" title="2026-12-03 23:25:48">2026/12/03</span>
+        </a>
+        
+        
+        <a  class="全部文章 框架 Unity框架 基础框架 "
+           href="/2026/11/26/5-%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E6%A8%A1%E5%9D%97/"
+           data-tag="资源管理模块"
+           data-author="" >
+            <span class="post-title" title="5.资源管理模块">5.资源管理模块</span>
+            <span class="post-date" title="2026-11-26 22:17:43">2026/11/26</span>
+        </a>
+        
+        
+        <a  class="全部文章 框架 Unity框架 基础框架 "
+           href="/2026/11/24/4-%E4%BA%8B%E4%BB%B6%E4%B8%AD%E5%BF%83%E6%A8%A1%E5%9D%97/"
+           data-tag="事件中心模块"
+           data-author="" >
+            <span class="post-title" title="4.事件中心模块">4.事件中心模块</span>
+            <span class="post-date" title="2026-11-24 23:38:23">2026/11/24</span>
+        </a>
+        
+        
+        <a  class="全部文章 框架 Unity框架 基础框架 "
+           href="/2026/11/11/3-%E5%AF%B9%E8%B1%A1%E6%B1%A0%E6%A8%A1%E5%9D%97/"
+           data-tag="对象池模块"
+           data-author="" >
+            <span class="post-title" title="3.对象池模块">3.对象池模块</span>
+            <span class="post-date" title="2026-11-11 23:36:33">2026/11/11</span>
+        </a>
+        
+        
+        <a  class="全部文章 框架 Unity框架 基础框架 "
+           href="/2026/11/09/2-%E5%85%AC%E5%85%B1Mono%E6%A8%A1%E5%9D%97/"
+           data-tag="公共Mono模块"
+           data-author="" >
+            <span class="post-title" title="2.公共Mono模块">2.公共Mono模块</span>
+            <span class="post-date" title="2026-11-09 16:07:27">2026/11/09</span>
+        </a>
+        
+        
+        <a  class="全部文章 框架 Unity框架 基础框架 "
+           href="/2026/11/08/1-%E5%8D%95%E4%BE%8B%E6%A8%A1%E5%BC%8F/"
+           data-tag="单例模式"
+           data-author="" >
+            <span class="post-title" title="1.单例模式">1.单例模式</span>
+            <span class="post-date" title="2026-11-08 23:01:58">2026/11/08</span>
+        </a>
+        
+        <div id="no-item-tips">
+
+        </div>
+    </nav>
+    <div id="outline-list">
+    </div>
+</div>
+
+    </div>
+    <div class="hide-list">
+        <div class="semicircle" data-title="切换全屏 快捷键 s">
+            <div class="brackets first"><</div>
+            <div class="brackets">&gt;</div>
+        </div>
+    </div>
+</aside>
+<div id="post" class="index">
+    <div class="pjax">
+        <article class="index">
+            <div class="toc-ref">
+    
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%87%AA%E6%88%91%E4%BB%8B%E7%BB%8D"><span class="toc-text">自我介绍</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E5%86%99%E5%8D%9A%E5%AE%A2"><span class="toc-text">为什么写博客</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E4%BA%8E%E5%8D%9A%E5%AE%A2%E6%95%B0%E6%8D%AE"><span class="toc-text">关于博客数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%9A%E5%AE%A2%E5%B9%B3%E5%8F%B0"><span class="toc-text">博客平台</span></a></li></ol>
+    
+<style>
+    .left-col .switch-btn,
+    .left-col .switch-area {
+        display: none;
     }
-    detectApple()
-  
-    })()
-  </script><script>const GLOBAL_CONFIG = {
-  root: '/',
-  algolia: undefined,
-  localSearch: undefined,
-  translate: undefined,
-  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
-  copy: {
-    success: '复制成功',
-    error: '复制失败',
-    noSupport: '浏览器不支持'
-  },
-  relativeDate: {
-    homepage: false,
-    post: false
-  },
-  runtime: '',
-  dateSuffix: {
-    just: '刚刚',
-    min: '分钟前',
-    hour: '小时前',
-    day: '天前',
-    month: '个月前'
-  },
-  copyright: undefined,
-  lightbox: 'null',
-  Snackbar: undefined,
-  infinitegrid: {
-    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
-    buttonText: '加载更多'
-  },
-  isPhotoFigcaption: false,
-  islazyloadPlugin: false,
-  isAnchor: false,
-  percent: {
-    toc: true,
-    rightside: false,
-  },
-  autoDarkmode: false
-}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
-  title: '笔记',
-  isHighlightShrink: false,
-  isToc: false,
-  pageType: 'home'
-}</script><meta name="generator" content="Hexo 8.1.2"></head><body><div class="page" id="body-wrap"><header class="full_page" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">笔记</span></a></span><div id="menus"></div></nav><div id="site-info"><h1 id="site-title">笔记</h1></div><div id="scroll-down"><i class="fas fa-angle-down scroll-down-effects"></i></div></header><main class="layout" id="content-inner"><div class="recent-posts nc" id="recent-posts"><div class="recent-post-items"><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/12/11/3.AB%E5%8C%85%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E5%99%A8/" title="3.AB包资源管理器">3.AB包资源管理器</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-12-11T14:04:57.000Z" title="发表于 2026-12-11 22:04:57">2026-12-11</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E7%83%AD%E6%9B%B4%E6%96%B0/">热更新</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E7%83%AD%E6%9B%B4%E6%96%B0/Lua%E7%83%AD%E6%9B%B4%E6%96%B0/">Lua热更新</a></span></div><div class="content">同步加载方法因为AB包重复加载会报错，所以使用字典来存储加载过的AB包，避免重复加载 因为实际发布的时候，游戏会在不同平台上（决定主包名字不同），AB包放到位置可能也会不同所以把放AB包的位置，和平台写成公共属性，拼接得到路径传入加载AB包 以及加载加载资源有三种重载方法，在Lua里用不了泛型，所以得把三种方法都写了 综上所述，同步加载方法的代码如下 1234567891011121314151617181920212223242526272829303132333435363738394041424344454647484950515253545556575859606162636465666768697071727374757677787980818283848586    //因为AB包重复加载会报错    //用字典存储加载过的AB包，避免重复加载    private Dictionary&lt;string, AssetBundle&gt; abDic = new Dictionary&lt;string, AssetBundle&gt;();    private ...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/12/10/1.AB%E5%8C%85%E8%B5%84%E6%BA%90%E5%8A%A0%E8%BD%BD/" title="1.AB包资源加载">1.AB包资源加载</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-12-10T15:07:26.000Z" title="发表于 2026-12-10 23:07:26">2026-12-10</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E7%83%AD%E6%9B%B4%E6%96%B0/">热更新</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E7%83%AD%E6%9B%B4%E6%96%B0/Lua%E7%83%AD%E6%9B%B4%E6%96%B0/">Lua热更新</a></span></div><div class="content">同步加载AB包资源1.加载AB包AssetBundle ab = AssetBundle.LoadFromFile(&quot;路径&quot;); 2.加载AB包中的资源Texture2D image = ab.LoadAsset&lt;Texture2D&gt;(&quot;资源名&quot;); 注：AB包不能重复加载，否则报错 异步加载AB包资源依旧协程函数，传入AB包名字，资源名字（在里面获得AB包，在用AB包得资源） 1234567891011IEnumerator LoadABRes(string ABName, string resName)&#123;    //一：加载AB包    AssetBundleCreateRequest abcr = AssetBundle.LoadFromFileAsync(ABName);    yield return abcr;    //二：加载AB包中的资源    AssetBundleRequest abq =  abcr.assetBundle.LoadAssetAsync(resName , typeof(Text...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/12/09/2.AB%E5%8C%85%E4%BE%9D%E8%B5%96/" title="2.AB包依赖">2.AB包依赖</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-12-09T15:04:34.000Z" title="发表于 2026-12-09 23:04:34">2026-12-09</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E7%83%AD%E6%9B%B4%E6%96%B0/">热更新</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E7%83%AD%E6%9B%B4%E6%96%B0/Lua%E7%83%AD%E6%9B%B4%E6%96%B0/">Lua热更新</a></span></div><div class="content">一个资源使用了别的AB包的资源 时候，如果只加载自己的AB包，通过它创建对象会出现资源丢失的情况此时需要把依赖包一起加载了 才能正常 此时遇到问题，如果一个AB包使用了很多不同的依赖，甚至都不知道有那些依赖的AB包，该怎么去加载？ 解决：利用主包获取依赖信息 1.加载主包 2.加载主包中的固定文件 3.从固定文件中 得到依赖信息  缺点：AB包没法区分某个资源的引用比如A包中a资源引用了B包，b资源引用了C包，我们要使用a资源，加载依赖的时候会把C包也加载了 </div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/12/03/6-%E9%9F%B3%E6%95%88%E6%A8%A1%E5%9D%97/" title="6.音效模块">6.音效模块</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-12-03T15:25:48.000Z" title="发表于 2026-12-03 23:25:48">2026-12-03</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%A1%86%E6%9E%B6/">框架</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%A1%86%E6%9E%B6/Unity%E6%A1%86%E6%9E%B6/">Unity框架</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%A1%86%E6%9E%B6/Unity%E6%A1%86%E6%9E%B6/%E5%9F%BA%E7%A1%80%E6%A1%86%E6%9E%B6/">基础框架</a></span></div><div class="content">作用在开发中我们经常需要播放各种各样的音乐和音效（背景音乐、打击音效、UI音效…）这些音效会在不同的模块中被调用：技能释放、怪物受伤、角色受伤… 这样不同模块中播放音效会产生大量冗余代码，音效也分散不好管理 音效模块就是为解决这个问题，通过独立实现的音效管理模块，专门用于管理和控制游戏中的所有音乐相关功能，提供给外部统一使用 基本原理 单例模式的管理器 资源管理器异步加载音频资源 生命周期管理。自动检测音效播放完毕并清理资源 音量控制。独立控制背景音乐和音效大小 播放状态管理。能播放、暂停、停止操作  流程  背景音乐：创建独立的AudioSource组件，使用DontDestroyOnLoad保证场景切换时不销毁 音效管理：使用List记录所有正在播放的音效组件 自动清理：通过FixedUpdate检测音效播放完毕，自动移除和销毁 音量控制：统一管理背景音乐和音效的音量大小  背景音乐实现主要功能 背景音乐：创建独立的AudioSource组件，使用DontDestroyOnLoad保证场景切换时不销毁 音效管理：使用List记录所有正在播放的音效组件 自动清理：通过Fixed...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/11/26/5-%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E6%A8%A1%E5%9D%97/" title="5.资源管理模块">5.资源管理模块</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-11-26T14:17:43.000Z" title="发表于 2026-11-26 22:17:43">2026-11-26</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%A1%86%E6%9E%B6/">框架</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%A1%86%E6%9E%B6/Unity%E6%A1%86%E6%9E%B6/">Unity框架</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%A1%86%E6%9E%B6/Unity%E6%A1%86%E6%9E%B6/%E5%9F%BA%E7%A1%80%E6%A1%86%E6%9E%B6/">基础框架</a></span></div><div class="content">作用在开发中，资源管理是不可或缺的核心环节。不同类型的资源需要不同的加载策略，而原生的Unity资源加载方式往往存在各种问题：1.Resources同步加载会卡顿。每次加载都会阻塞主线程造成卡顿2.频繁调用异步加载浪费性能。每次都会开启新的协程3.资源管理混乱。无法判断资源是否被使用，难以释放4.平台差异。不同平台的资源加载方式不同5.代码冗余。资源加载的逻辑分散在各地 为了解决这些问题，我们就需要资源管理模块通过统一管理、缓存优化、引用计数等机制，为Unity游戏开发提供高效、灵活的资源管理解决方案。 这个模块的主要功能：  Resources资源管理：封装同步和异步加载，提供缓存和引用计数 Editor资源管理：编辑器模式下快速加载资源，方便开发测试 AssetBundle管理：支持同步和异步加载，自动处理依赖包 UnityWebRequest管理：支持网络资源和本地文件加载 统一接口：提供统一的资源管理接口，简化使用  Resources资源管理模块基础实现实现思路因为Unity 官方明确建议：不要将大量资源放在 Resources 文件夹中。Resources 会让内存管...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/11/24/4-%E4%BA%8B%E4%BB%B6%E4%B8%AD%E5%BF%83%E6%A8%A1%E5%9D%97/" title="4.事件中心模块">4.事件中心模块</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-11-24T15:38:23.000Z" title="发表于 2026-11-24 23:38:23">2026-11-24</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%A1%86%E6%9E%B6/">框架</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%A1%86%E6%9E%B6/Unity%E6%A1%86%E6%9E%B6/">Unity框架</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%A1%86%E6%9E%B6/Unity%E6%A1%86%E6%9E%B6/%E5%9F%BA%E7%A1%80%E6%A1%86%E6%9E%B6/">基础框架</a></span></div><div class="content">事件中心模块作用在开发当中，我们经常遇到这样的问题：不同模块之间需要相互通信，但直接引用会造成高耦合 解决方案： 通过观察者模式 实现模块间的松耦合通信，让模块之间不需要相互引用，而是通过事件通信 事件中心模块基本原理1234567891011121314事件中心的基本原理====================================================================== +--------------+             +------------------------------------+ |   怪物死亡   | ----------&gt; |                                    | +--------------+             |                                    |                              |           事件中心模块             |                         ...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/11/11/3-%E5%AF%B9%E8%B1%A1%E6%B1%A0%E6%A8%A1%E5%9D%97/" title="3.对象池模块">3.对象池模块</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-11-11T15:36:33.000Z" title="发表于 2026-11-11 23:36:33">2026-11-11</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%A1%86%E6%9E%B6/">框架</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%A1%86%E6%9E%B6/Unity%E6%A1%86%E6%9E%B6/">Unity框架</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%A1%86%E6%9E%B6/Unity%E6%A1%86%E6%9E%B6/%E5%9F%BA%E7%A1%80%E6%A1%86%E6%9E%B6/">基础框架</a></span></div><div class="content">GameObj对象池基础实现GameObjPool对象池实现实现思路分析（注：为方便，截止到总对象池实现前，对象池都指GameObj对象池）作为一个对象池，要有一个存储对象的容器，选择Stack&lt;GameObject&gt; 可能不止一个GameObj对象池，如特效对象池，子弹对象池…需要一个区分这些对象池的标识——名字 12345678910111213#region 字段/// &lt;summary&gt;/// 存储未使用的对象栈空间/// &lt;/summary&gt;protected Stack&lt;GameObject&gt; _unUseStack = new Stack&lt;GameObject&gt;();/// &lt;summary&gt;/// 对象池名称/// &lt;/summary&gt;protected string _poolName;#endregion  有了名字，在对象池创建时，需要给取一个名字 12345678910#region 构造函数/// &lt;summary&gt;/// 初始化构造函数/// &lt;/su...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/11/09/2-%E5%85%AC%E5%85%B1Mono%E6%A8%A1%E5%9D%97/" title="2.公共Mono模块">2.公共Mono模块</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-11-09T08:07:27.000Z" title="发表于 2026-11-09 16:07:27">2026-11-09</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%A1%86%E6%9E%B6/">框架</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%A1%86%E6%9E%B6/Unity%E6%A1%86%E6%9E%B6/">Unity框架</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%A1%86%E6%9E%B6/Unity%E6%A1%86%E6%9E%B6/%E5%9F%BA%E7%A1%80%E6%A1%86%E6%9E%B6/">基础框架</a></span></div><div class="content">遇到的问题 不继承Mono的类无法直接使用Unity的生命周期函数和协程 每个使用Updata的脚本都要继承Mono，造成性能浪费 大量的Mono脚本会影响Unity更新性能  解决方案——公共Mono模块通过单例模式提供一个全局的MonoBehaviour脚本，为所有非Mobo类提供Unity生命周期和协程 公共Mono模块的基本原理设计理念：  集中管理：通过单一Mono实例管理所有更新事件 事件分发：将Unity的生命周期事件分发给注册的监听器 协程代理：为非Mono类提供协程启动和停止  工作流程：1.注册监听2.事件分发3.协程管理 性能优势：  减少了Mono数量 统一更新管理 灵活扩展  具体实现1234567891011121314151617181920212223242526272829303132333435363738394041424344454647484950515253545556575859606162636465666768697071727374757677787980818283848586878889909192939495969798p...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/11/08/1-%E5%8D%95%E4%BE%8B%E6%A8%A1%E5%BC%8F/" title="1.单例模式">1.单例模式</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-11-08T15:01:58.000Z" title="发表于 2026-11-08 23:01:58">2026-11-08</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%A1%86%E6%9E%B6/">框架</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%A1%86%E6%9E%B6/Unity%E6%A1%86%E6%9E%B6/">Unity框架</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%A1%86%E6%9E%B6/Unity%E6%A1%86%E6%9E%B6/%E5%9F%BA%E7%A1%80%E6%A1%86%E6%9E%B6/">基础框架</a></span></div><div class="content">游戏开发中，我们经常要写各种管理器类，如音效管理器，UI管理器…这些管理器通常需要在整个游戏生命周期中保持唯一性，避免重复创建造成的资源浪费和状态混乱。 一般单例模式模板如下不继承MonoBehaviour的（这版还有问题，见下安全分析）12345678910111213141516171819202122232425public class TestMgr&#123;    private static TestMgr instance;    public static TestMgr Instance    &#123;        get        &#123;            if(instance == null)            &#123;                instance = new TestMgr();            &#125;            return instance;        &#125;    &#125;        //或者用方法    public TestMgr Instance&#1...</div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/NoHurry.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">不急</div><div class="author-info-description">记录每天学习内容</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">9</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">9</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/11/3.AB%E5%8C%85%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E5%99%A8/" title="3.AB包资源管理器">3.AB包资源管理器</a><time datetime="2026-12-11T14:04:57.000Z" title="发表于 2026-12-11 22:04:57">2026-12-11</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/10/1.AB%E5%8C%85%E8%B5%84%E6%BA%90%E5%8A%A0%E8%BD%BD/" title="1.AB包资源加载">1.AB包资源加载</a><time datetime="2026-12-10T15:07:26.000Z" title="发表于 2026-12-10 23:07:26">2026-12-10</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/09/2.AB%E5%8C%85%E4%BE%9D%E8%B5%96/" title="2.AB包依赖">2.AB包依赖</a><time datetime="2026-12-09T15:04:34.000Z" title="发表于 2026-12-09 23:04:34">2026-12-09</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/03/6-%E9%9F%B3%E6%95%88%E6%A8%A1%E5%9D%97/" title="6.音效模块">6.音效模块</a><time datetime="2026-12-03T15:25:48.000Z" title="发表于 2026-12-03 23:25:48">2026-12-03</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/26/5-%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E6%A8%A1%E5%9D%97/" title="5.资源管理模块">5.资源管理模块</a><time datetime="2026-11-26T14:17:43.000Z" title="发表于 2026-11-26 22:17:43">2026-11-26</time></div></div></div></div><div class="card-widget card-categories"><div class="item-headline"><i class="fas fa-folder-open"></i><span>分类</span></div>
-          <ul class="card-category-list" id="aside-cat-list">
-            <li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E6%A1%86%E6%9E%B6/"><span class="card-category-list-name">框架</span><span class="card-category-list-count">6</span></a><ul class="card-category-list child"><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E6%A1%86%E6%9E%B6/Unity%E6%A1%86%E6%9E%B6/"><span class="card-category-list-name">Unity框架</span><span class="card-category-list-count">6</span></a><ul class="card-category-list child"><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E6%A1%86%E6%9E%B6/Unity%E6%A1%86%E6%9E%B6/%E5%9F%BA%E7%A1%80%E6%A1%86%E6%9E%B6/"><span class="card-category-list-name">基础框架</span><span class="card-category-list-count">6</span></a></li></ul></li></ul></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E7%83%AD%E6%9B%B4%E6%96%B0/"><span class="card-category-list-name">热更新</span><span class="card-category-list-count">3</span></a><ul class="card-category-list child"><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E7%83%AD%E6%9B%B4%E6%96%B0/Lua%E7%83%AD%E6%9B%B4%E6%96%B0/"><span class="card-category-list-name">Lua热更新</span><span class="card-category-list-count">3</span></a></li></ul></li>
-          </ul></div><div class="card-widget card-tags"><div class="item-headline"><i class="fas fa-tags"></i><span>标签</span></div><div class="card-tag-cloud"><a href="/tags/%E4%BA%8B%E4%BB%B6%E4%B8%AD%E5%BF%83%E6%A8%A1%E5%9D%97/" style="font-size: 1.1em; color: #999">事件中心模块</a> <a href="/tags/%E5%AF%B9%E8%B1%A1%E6%B1%A0%E6%A8%A1%E5%9D%97/" style="font-size: 1.1em; color: #999">对象池模块</a> <a href="/tags/AB%E5%8C%85%E8%B5%84%E6%BA%90%E5%8A%A0%E8%BD%BD/" style="font-size: 1.1em; color: #999">AB包资源加载</a> <a href="/tags/%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E6%A8%A1%E5%9D%97/" style="font-size: 1.1em; color: #999">资源管理模块</a> <a href="/tags/AB%E5%8C%85%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E5%99%A8/" style="font-size: 1.1em; color: #999">AB包资源管理器</a> <a href="/tags/%E5%85%AC%E5%85%B1Mono%E6%A8%A1%E5%9D%97/" style="font-size: 1.1em; color: #999">公共Mono模块</a> <a href="/tags/AB%E5%8C%85%E4%BE%9D%E8%B5%96/" style="font-size: 1.1em; color: #999">AB包依赖</a> <a href="/tags/%E5%8D%95%E4%BE%8B%E6%A8%A1%E5%BC%8F/" style="font-size: 1.1em; color: #999">单例模式</a> <a href="/tags/%E9%9F%B3%E6%95%88%E6%A8%A1%E5%9D%97/" style="font-size: 1.1em; color: #999">音效模块</a></div></div><div class="card-widget card-archives">
-    <div class="item-headline"><i class="fas fa-archive"></i><span>归档</span></div>
-  
-    <ul class="card-archive-list">
-      
-        <li class="card-archive-list-item">
-          <a class="card-archive-list-link" href="/archives/2026/12/">
-            <span class="card-archive-list-date">
-              十二月 2026
-            </span>
-            <span class="card-archive-list-count">4</span>
-          </a>
-        </li>
-      
-        <li class="card-archive-list-item">
-          <a class="card-archive-list-link" href="/archives/2026/11/">
-            <span class="card-archive-list-date">
-              十一月 2026
-            </span>
-            <span class="card-archive-list-count">5</span>
-          </a>
-        </li>
-      
-    </ul>
-  </div><div class="card-widget card-webinfo"><div class="item-headline"><i class="fas fa-chart-line"></i><span>网站信息</span></div><div class="webinfo"><div class="webinfo-item"><div class="item-name">文章数目 :</div><div class="item-count">9</div></div><div class="webinfo-item"><div class="item-name">本站访客数 :</div><div class="item-count" id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">本站总浏览量 :</div><div class="item-count" id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">最后更新时间 :</div><div class="item-count" id="last-push-date" data-lastPushDate="2026-12-12T15:05:37.333Z"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 不急</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.0</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.0"></script><script src="/js/main.js?v=5.7.0"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
+    .toc-level-3 i,
+    .toc-level-3 ol {
+        display: none !important;
+    }
+</style>
+</div>
+            <h2 id="自我介绍"><a href="#自我介绍" class="headerlink" title="自我介绍"></a>自我介绍</h2><p>我是不急，一名游戏开发者。</p>
+<h2 id="为什么写博客"><a href="#为什么写博客" class="headerlink" title="为什么写博客"></a>为什么写博客</h2><p>现在是2026&#x2F;12&#x2F;13 0：13，我建立起这个博客，为了记录自己的学习轨迹，在互联网上留下存在过的痕迹。<br>希望我的内容能对你有所帮助，如有疑问欢迎联系：<a href="mailto:&#x31;&#48;&#x37;&#52;&#49;&#x37;&#50;&#49;&#50;&#57;&#64;&#x71;&#113;&#46;&#x63;&#111;&#x6d;">1074172129@qq.com</a></p>
+<h2 id="关于博客数据"><a href="#关于博客数据" class="headerlink" title="关于博客数据"></a>关于博客数据</h2><p>到目前为止已经写了<code class="article_number"></code>篇文章， 共<code class="site_word_count"></code>字。</p>
+<p>本站访问人数：<code class="site_uv"></code>人次 ， 访问量：<code class="site_pv"></code>次</p>
+<h2 id="博客平台"><a href="#博客平台" class="headerlink" title="博客平台"></a>博客平台</h2><p>这个博客通过 <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a> 生成，部署在 <a target="_blank" rel="noopener" href="https://pages.github.com/">GitHub Pages</a>主题 <a target="_blank" rel="noopener" href="https://github.com/yelog/hexo-theme-3-hexo">3-hexo</a> 已经在github上开源</p>
+<p>主要功能：</p>
+<ul>
+<li>搜索支持文章标题、标签(#标签)、作者(@作者)</li>
+<li>左侧分栏切换不同分类，下拉框下拉子分类</li>
+<li>页面全局快捷键 <a target="_blank" rel="noopener" href='http://yelog.org/2017/03/24/3-hexo-shortcuts/'>3-hexo快捷键说明</a></li>
+</ul>
+
+        </article>
+        
+        
+    </div>
+    <div class="copyright">
+        <p class="footer-entry">
+    ©2026 不急
+</p>
+<p class="footer-entry">Built with <a href="https://hexo.io/" target="_blank">Hexo</a> and <a href="https://github.com/yelog/hexo-theme-3-hexo" target="_blank">3-hexo</a> theme</p>
+
+    </div>
+</div>
+<div class="full-toc">
+    <button class="full" data-title="切换全屏 快捷键 s"><span class="min "></span></button>
+<a class="" id="rocket" ></a>
+
+</div>
+
+</body>
+<script src="/js/jquery.pjax.js?v=1.1.0" ></script>
+
+<script src="/js/script.js?v=1.1.0" ></script>
+<script>
+    var img_resize = 'default';
+    function initArticle() {
+        /*渲染对应的表格样式*/
+        
+            $("#post .pjax table").addClass("green_title");
+        
+
+        /*渲染打赏样式*/
+        
+
+        /*高亮代码块行号*/
+        
+
+        /*访问数量*/
+        
+
+        /*代码高亮，行号对齐*/
+        $('.pre-numbering').css('line-height',$('.has-numbering').css('line-height'));
+
+        
+        
+    }
+
+    /*打赏页面隐藏与展示*/
+    
+
+</script>
+
+<!--加入行号的高亮代码块样式-->
+
+<!--自定义样式设置-->
+<style>
+    
+    
+    .nav {
+        width: 542px;
+    }
+    .nav.fullscreen {
+        margin-left: -542px;
+    }
+    .nav-left {
+        width: 120px;
+    }
+    
+    
+    @media screen and (max-width: 1468px) {
+        .nav {
+            width: 492px;
+        }
+        .nav.fullscreen {
+            margin-left: -492px;
+        }
+        .nav-left {
+            width: 100px;
+        }
+    }
+    
+    
+    @media screen and (max-width: 1024px) {
+        .nav {
+            width: 492px;
+            margin-left: -492px
+        }
+        .nav.fullscreen {
+            margin-left: 0;
+        }
+    }
+    
+    @media screen and (max-width: 426px) {
+        .nav {
+            width: 100%;
+        }
+        .nav-left {
+            width: 100%;
+        }
+    }
+    
+    
+    .nav-right .title-list nav a .post-title, .nav-right .title-list #local-search-result a .post-title {
+        color: #383636;
+    }
+    
+    
+    .nav-right .title-list nav a .post-date, .nav-right .title-list #local-search-result a .post-date {
+        color: #5e5e5f;
+    }
+    
+    
+    .nav-right nav a.hover, #local-search-result a.hover{
+        background-color: #e2e0e0;
+    }
+    
+    
+
+    /*列表样式*/
+    
+
+    /* 背景图样式 */
+    
+    
+
+
+    /*引用块样式*/
+    
+
+    /*文章列表背景图*/
+    
+
+    
+</style>
+
+
+
+
+
+
+
+</html>
