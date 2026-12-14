@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>7.UI管理模块 | 不急的博客</title>
+  <meta name="keywords" content=" UI管理模块 ">
+  <meta name="description" content="7.UI管理模块 | 不急的博客">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="description" content="作用做一个UI面板一般需要五步：  拼面板 声明组件变量 查找组件 监听事件 写业务逻辑  其中1、5是必须要做的2、3、4是重复要做的事UI模块就是把这三步自动化，并负责面板的显示、隐藏、层级、资源加载 我们将模块分为俩个脚本  BasePanel：管一个面板内部的事。控件怎么被找到、事件怎么接上、子类怎么拿到控件 UIMgr：管面板整体的事。面板在哪一层、何时加载、显示、隐藏、复用或销毁  B">
+<meta property="og:type" content="article">
+<meta property="og:title" content="7.UI管理模块">
+<meta property="og:url" content="https://spiritfarer-png.github.io/2026/12/14/7-UI%E7%AE%A1%E7%90%86%E6%A8%A1%E5%9D%97/index.html">
+<meta property="og:site_name" content="不急的博客">
+<meta property="og:description" content="作用做一个UI面板一般需要五步：  拼面板 声明组件变量 查找组件 监听事件 写业务逻辑  其中1、5是必须要做的2、3、4是重复要做的事UI模块就是把这三步自动化，并负责面板的显示、隐藏、层级、资源加载 我们将模块分为俩个脚本  BasePanel：管一个面板内部的事。控件怎么被找到、事件怎么接上、子类怎么拿到控件 UIMgr：管面板整体的事。面板在哪一层、何时加载、显示、隐藏、复用或销毁  B">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-14T15:28:47.000Z">
+<meta property="article:modified_time" content="2026-12-14T15:29:41.917Z">
+<meta property="article:author" content="不急">
+<meta property="article:tag" content="UI管理模块">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="icon" href="/imges/favicon.ico">
+
+<link href="/css/style.css?v=1.1.0" rel="stylesheet">
+
+<link href="/css/hl_theme/atom-light.css?v=1.1.0" rel="stylesheet">
+
+<link href="//cdn.jsdelivr.net/npm/animate.css@4.1.0/animate.min.css" rel="stylesheet">
+
+<script src="//cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script>
+<script src="/js/titleTip.js?v=1.1.0" ></script>
+
+<script src="//cdn.jsdelivr.net/npm/highlightjs@9.16.2/highlight.pack.min.js"></script>
+<script>
+    hljs.initHighlightingOnLoad();
+</script>
+
+<script src="//cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
+
+
+
+<script src="/js/iconfont.js?v=1.1.0" ></script>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<div style="display: none">
+  <input class="theme_disqus_on" value="false">
+  <input class="theme_preload_comment" value="">
+  <input class="theme_blog_path" value="">
+  <input id="theme_shortcut" value="true" />
+  <input id="theme_highlight_on" value="true" />
+  <input id="theme_code_copy" value="true" />
+</div>
+
+
+
+<body>
+<aside class="nav">
+    <div class="nav-left">
+        <a href="/"
+   class="avatar_target">
+    <img class="avatar"
+         src="/imges/avatar_me.jpg"/>
+</a>
+<div class="author">
+    <span>不急</span>
+</div>
+
+<div class="icon">
+    
+        
+    
+        
+            <a title="github"
+               href="https://github.com/spiritfarer-png"
+               target="_blank">
+                
+                    <svg class="iconfont-svg" aria-hidden="true">
+                        <use xlink:href="#icon-github"></use>
+                    </svg>
+                
+            </a>
+        
+    
+        
+    
+        
+    
+        
+    
+        
+    
+        
+    
+        
+    
+        
+    
+        
+    
+        
+    
+        
+    
+        
+    
+        
+            <a title="email"
+               href="mailto:1074172129@qq.com"
+               target="_blank">
+                
+                    <svg class="iconfont-svg" aria-hidden="true">
+                        <use xlink:href="#icon-email"></use>
+                    </svg>
+                
+            </a>
+        
+    
+        
+            <a title="qq"
+               href="http://wpa.qq.com/msgrd?v=3&uin=1074172129&site=qq&menu=yes"
+               target="_blank">
+                
+                    <svg class="iconfont-svg" aria-hidden="true">
+                        <use xlink:href="#icon-qq"></use>
+                    </svg>
+                
+            </a>
+        
+    
+        
+    
+        
+    
+</div>
+
+
+
+
+
+<ul>
+    <li>
+        <div class="all active" data-rel="全部文章">全部文章
+            
+                <small>(10)</small>
+            
+        </div>
+    </li>
+    
+        
+            
+        
+    
+        
+            
+                
+    <li>
+        <div data-rel="框架">
+            <i class="fold iconfont icon-right"></i>
+            框架
+            <small>(7)</small>
+        </div>
+        
+            <ul class="sub hide">
+                
+                    
+    <li>
+        <div data-rel="框架&lt;---&gt;Unity框架">
+            <i class="fold iconfont icon-right"></i>
+            Unity框架
+            <small>(7)</small>
+        </div>
+        
+            <ul class="sub hide">
+                
+                    
+    <li>
+        <div data-rel="框架&lt;---&gt;Unity框架&lt;---&gt;基础框架">
+            
+            基础框架
+            <small>(7)</small>
+        </div>
+        
+    </li>
+
+                
+            </ul>
+        
+    </li>
+
+                
+            </ul>
+        
+    </li>
+
+            
+        
+    
+        
+            
+                
+    <li>
+        <div data-rel="热更新">
+            <i class="fold iconfont icon-right"></i>
+            热更新
+            <small>(3)</small>
+        </div>
+        
+            <ul class="sub hide">
+                
+                    
+    <li>
+        <div data-rel="热更新&lt;---&gt;Lua热更新">
+            
+            Lua热更新
+            <small>(3)</small>
+        </div>
+        
+    </li>
+
+                
+            </ul>
+        
+    </li>
+
+            
+        
+    
+        
+            
+        
+    
+        
+            
+        
+    
+</ul>
+<div class="left-bottom">
+    <div class="menus">
+        
+            
+            
+            
+    </div>
+    <div>
+        
+        <a 
+                                           class="friends">友链</a>
+        
+    </div>
+</div>
+<input type="hidden" id="yelog_site_posts_number" value="10">
+<input type="hidden" id="yelog_site_word_count" value="25.3k">
+<div style="display: none">
+    <span id="busuanzi_value_site_uv"></span>
+    <span id="busuanzi_value_site_pv"></span>
+</div>
+
+    </div>
+    <div class="nav-right">
+        <div class="friends-area">
+    <div class="friends-title">
+        友情链接
+        <i class="iconfont icon-left"></i>
+    </div>
+    <div class="friends-content">
+        <ul>
+            
+            <li><a target="_blank" href="https://space.bilibili.com/79983517/article">唐老狮</a></li>
+            
+        </ul>
+    </div>
+</div>
+        <div class="title-list">
+    <div class="right-top">
+        <div id="default-panel">
+            <i class="iconfont icon-search" data-title="搜索 快捷键 i"></i>
+            <div class="right-title">全部文章</div>
+            <i class="iconfont icon-file-tree" data-title="切换到大纲视图 快捷键 w"></i>
+        </div>
+        <div id="search-panel">
+            <i class="iconfont icon-left" data-title="返回"></i>
+            <input id="local-search-input" autocomplete="off"/>
+            <label class="border-line" for="input"></label>
+            <i class="iconfont icon-case-sensitive" data-title="大小写敏感"></i>
+            <i class="iconfont icon-tag" data-title="标签"></i>
+        </div>
+        <div id="outline-panel" style="display: none">
+            <div class="right-title">大纲</div>
+            <i class="iconfont icon-list" data-title="切换到文章列表"></i>
+        </div>
+    </div>
+
+    <div class="tags-list">
+    <input id="tag-search" />
+    <div class="tag-wrapper">
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>单例模式</a>
+            </li>
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>对象池模块</a>
+            </li>
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>公共Mono模块</a>
+            </li>
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>事件中心模块</a>
+            </li>
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>音效模块</a>
+            </li>
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>资源管理模块</a>
+            </li>
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>AB包依赖</a>
+            </li>
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>AB包资源管理器</a>
+            </li>
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>AB包资源加载</a>
+            </li>
+        
+            <li class="article-tag-list-item">
+                <i class="iconfont icon-tag"></i><a>UI管理模块</a>
+            </li>
+        
+    </div>
+
+</div>
+
+    
+    <nav id="title-list-nav">
+        
+        
+        <a  class="全部文章 框架 Unity框架 基础框架 "
+           href="/2026/12/14/7-UI%E7%AE%A1%E7%90%86%E6%A8%A1%E5%9D%97/"
+           data-tag="UI管理模块"
+           data-author="" >
+            <span class="post-title" title="7.UI管理模块">7.UI管理模块</span>
+            <span class="post-date" title="2026-12-14 23:28:47">2026/12/14</span>
+        </a>
+        
+        
+        <a  class="全部文章 热更新 Lua热更新 "
+           href="/2026/12/11/3.AB%E5%8C%85%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E5%99%A8/"
+           data-tag="AB包资源管理器"
+           data-author="" >
+            <span class="post-title" title="3.AB包资源管理器">3.AB包资源管理器</span>
+            <span class="post-date" title="2026-12-11 22:04:57">2026/12/11</span>
+        </a>
+        
+        
+        <a  class="全部文章 热更新 Lua热更新 "
+           href="/2026/12/10/1.AB%E5%8C%85%E8%B5%84%E6%BA%90%E5%8A%A0%E8%BD%BD/"
+           data-tag="AB包资源加载"
+           data-author="" >
+            <span class="post-title" title="1.AB包资源加载">1.AB包资源加载</span>
+            <span class="post-date" title="2026-12-10 23:07:26">2026/12/10</span>
+        </a>
+        
+        
+        <a  class="全部文章 热更新 Lua热更新 "
+           href="/2026/12/09/2.AB%E5%8C%85%E4%BE%9D%E8%B5%96/"
+           data-tag="AB包依赖"
+           data-author="" >
+            <span class="post-title" title="2.AB包依赖">2.AB包依赖</span>
+            <span class="post-date" title="2026-12-09 23:04:34">2026/12/09</span>
+        </a>
+        
+        
+        <a  class="全部文章 框架 Unity框架 基础框架 "
+           href="/2026/12/03/6-%E9%9F%B3%E6%95%88%E6%A8%A1%E5%9D%97/"
+           data-tag="音效模块"
+           data-author="" >
+            <span class="post-title" title="6.音效模块">6.音效模块</span>
+            <span class="post-date" title="2026-12-03 23:25:48">2026/12/03</span>
+        </a>
+        
+        
+        <a  class="全部文章 框架 Unity框架 基础框架 "
+           href="/2026/11/26/5-%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E6%A8%A1%E5%9D%97/"
+           data-tag="资源管理模块"
+           data-author="" >
+            <span class="post-title" title="5.资源管理模块">5.资源管理模块</span>
+            <span class="post-date" title="2026-11-26 22:17:43">2026/11/26</span>
+        </a>
+        
+        
+        <a  class="全部文章 框架 Unity框架 基础框架 "
+           href="/2026/11/24/4-%E4%BA%8B%E4%BB%B6%E4%B8%AD%E5%BF%83%E6%A8%A1%E5%9D%97/"
+           data-tag="事件中心模块"
+           data-author="" >
+            <span class="post-title" title="4.事件中心模块">4.事件中心模块</span>
+            <span class="post-date" title="2026-11-24 23:38:23">2026/11/24</span>
+        </a>
+        
+        
+        <a  class="全部文章 框架 Unity框架 基础框架 "
+           href="/2026/11/11/3-%E5%AF%B9%E8%B1%A1%E6%B1%A0%E6%A8%A1%E5%9D%97/"
+           data-tag="对象池模块"
+           data-author="" >
+            <span class="post-title" title="3.对象池模块">3.对象池模块</span>
+            <span class="post-date" title="2026-11-11 23:36:33">2026/11/11</span>
+        </a>
+        
+        
+        <a  class="全部文章 框架 Unity框架 基础框架 "
+           href="/2026/11/09/2-%E5%85%AC%E5%85%B1Mono%E6%A8%A1%E5%9D%97/"
+           data-tag="公共Mono模块"
+           data-author="" >
+            <span class="post-title" title="2.公共Mono模块">2.公共Mono模块</span>
+            <span class="post-date" title="2026-11-09 16:07:27">2026/11/09</span>
+        </a>
+        
+        
+        <a  class="全部文章 框架 Unity框架 基础框架 "
+           href="/2026/11/08/1-%E5%8D%95%E4%BE%8B%E6%A8%A1%E5%BC%8F/"
+           data-tag="单例模式"
+           data-author="" >
+            <span class="post-title" title="1.单例模式">1.单例模式</span>
+            <span class="post-date" title="2026-11-08 23:01:58">2026/11/08</span>
+        </a>
+        
+        <div id="no-item-tips">
+
+        </div>
+    </nav>
+    <div id="outline-list">
+    </div>
+</div>
+
+    </div>
+    <div class="hide-list">
+        <div class="semicircle" data-title="切换全屏 快捷键 s">
+            <div class="brackets first"><</div>
+            <div class="brackets">&gt;</div>
+        </div>
+    </div>
+</aside>
+<div id="post">
+    <div class="pjax">
+        <article id="post-框架/Unity框架/7-UI管理模块" class="article article-type-post" itemscope itemprop="blogPost">
+    
+        <h1 class="article-title">7.UI管理模块</h1>
+    
+    <div class="article-meta">
+        
+        
+        
+        <span class="book">
+            <i class="iconfont icon-category"></i>
+            
+            
+            <a  data-rel="框架">框架</a> > 
+            
+            <a  data-rel="框架&lt;---&gt;Unity框架">Unity框架</a> > 
+            
+            <a  data-rel="框架&lt;---&gt;Unity框架&lt;---&gt;基础框架">基础框架</a>
+            
+        </span>
+        
+        
+        <span class="tag">
+            <i class="iconfont icon-tag"></i>
+            
+            <a class="color2">UI管理模块</a>
+            
+        </span>
+        
+    </div>
+    <div class="article-meta">
+        
+            发布时间 : <time class="date" title='最后更新: 2026-12-14 23:29:41'>2026-12-14 23:28</time>
+        
+    </div>
+    <div class="article-meta">
+        
+        <span>字数:357</span>
+        
+        
+        <span id="busuanzi_container_page_pv">
+            阅读 :<span id="busuanzi_value_page_pv">
+                <span class="count-comment">
+                    <span class="spinner">
+                      <div class="cube1"></div>
+                      <div class="cube2"></div>
+                    </span>
+                </span>
+            </span>
+        </span>
+        
+        
+    </div>
+    
+    <div class="toc-ref">
+    
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E7%94%A8"><span class="toc-text">作用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#BasePanel"><span class="toc-text">BasePanel</span></a></li></ol>
+    
+<style>
+    .left-col .switch-btn,
+    .left-col .switch-area {
+        display: none;
+    }
+    .toc-level-3 i,
+    .toc-level-3 ol {
+        display: none !important;
+    }
+</style>
+</div>
+    
+    <div class="article-entry" itemprop="articleBody">
+      
+        <h2 id="作用"><a href="#作用" class="headerlink" title="作用"></a>作用</h2><p>做一个UI面板一般需要五步：</p>
+<ol>
+<li>拼面板</li>
+<li>声明组件变量</li>
+<li>查找组件</li>
+<li>监听事件</li>
+<li>写业务逻辑</li>
+</ol>
+<p>其中1、5是必须要做的<br>2、3、4是重复要做的事<br>UI模块就是把这三步自动化，并负责面板的显示、隐藏、层级、资源加载</p>
+<p>我们将模块分为俩个脚本</p>
+<ul>
+<li><strong>BasePanel</strong>：管一个面板内部的事。控件怎么被找到、事件怎么接上、子类怎么拿到控件</li>
+<li><strong>UIMgr</strong>：管面板整体的事。面板在哪一层、何时加载、显示、隐藏、复用或销毁</li>
+</ul>
+<h2 id="BasePanel"><a href="#BasePanel" class="headerlink" title="BasePanel"></a>BasePanel</h2><p>1.<strong>命名规则</strong><br>需要代码操控的控件，在编辑器中需要有唯一且有意义的物体名。<br>Unity 自动生成的子对象常叫 <code>Image</code>、<code>Text (TMP)</code>、<code>Label</code>、<code>Background</code> 等。这些对象通常只用于显示，代码不会直接操作，因此用一个 <code>defaultNameList</code> 把它们过滤掉。</p>
+<p>我们声明一个字典 存所有的控件<br><code>protected Dictionary&lt;string, UIBehaviour&gt; controlDic</code><br>其中UIBehaviour 是Button、Slider等一系列控件的父类</p>
+<p>2.<strong>按类型优先查找</strong><br>同一个Obj上可能会同时挂这btn和img。在初始化时我们规定先查btn、tog等交互组件，再查txt、img。<br>由于字典是以字典命名的，第一次存入后，后面再遇到同名物体就会跳过，所以最终保存的是优先级更高的那个组件</p>
+
+      
+       <hr><span style="font-style: italic;color: gray;"> 邮件致1074072129@qq.com </span>
+    </div>
+</article>
+
+
+
+
+
+    <div id="comments">
+    <script>
+        {
+            const comments = document.getElementById("comments");
+            const script = document.createElement("script");
+            script.src = "https://giscus.app/client.js";
+            script.setAttribute('data-repo', "spiritfarer-png/spiritfarer-png.github.io");
+            script.setAttribute('data-repo-id', "R_kgDOVYFgmg");
+            script.setAttribute('data-category', "Announcements");
+            script.setAttribute('data-category-id', "DIC_kwDOVYFgms4DNTr6");
+            script.setAttribute('data-mapping', "pathname");
+            script.setAttribute('data-strict', "0");
+            script.setAttribute('data-reactions-enabled', "1");
+            script.setAttribute('data-emit-metadata', "1");
+            script.setAttribute('data-input-position', "top");
+            script.setAttribute('data-theme', "light");
+            script.setAttribute('data-lang', "zh-CN");
+            script.setAttribute('data-loading', "lazy");
+            script.setAttribute('crossorigin', "anonymous");
+            script.setAttribute('async', "");
+            comments.appendChild(script);
+        }
+    </script>
+</div>
+
+
+
+    
+
+
+
+
+    </div>
+    <div class="copyright">
+        <p class="footer-entry">
+    ©2026 不急
+</p>
+<p class="footer-entry">Built with <a href="https://hexo.io/" target="_blank">Hexo</a> and <a href="https://github.com/yelog/hexo-theme-3-hexo" target="_blank">3-hexo</a> theme</p>
+
+    </div>
+    <div class="full-toc">
+        <button class="full" data-title="切换全屏 快捷键 s"><span class="min "></span></button>
+<a class="" id="rocket" ></a>
+
+    </div>
+</div>
+
+</body>
+<script src="/js/jquery.pjax.js?v=1.1.0" ></script>
+
+<script src="/js/script.js?v=1.1.0" ></script>
+<script>
+    var img_resize = 'default';
+    function initArticle() {
+        /*渲染对应的表格样式*/
+        
+            $("#post .pjax table").addClass("green_title");
+        
+
+        /*渲染打赏样式*/
+        
+
+        /*高亮代码块行号*/
+        
+
+        /*访问数量*/
+        
+        $.getScript("//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js");
+        
+
+        /*代码高亮，行号对齐*/
+        $('.pre-numbering').css('line-height',$('.has-numbering').css('line-height'));
+
+        
+        
+    }
+
+    /*打赏页面隐藏与展示*/
+    
+
+</script>
+
+<!--加入行号的高亮代码块样式-->
+
+<!--自定义样式设置-->
+<style>
+    
+    
+    .nav {
+        width: 542px;
+    }
+    .nav.fullscreen {
+        margin-left: -542px;
+    }
+    .nav-left {
+        width: 120px;
+    }
+    
+    
+    @media screen and (max-width: 1468px) {
+        .nav {
+            width: 492px;
+        }
+        .nav.fullscreen {
+            margin-left: -492px;
+        }
+        .nav-left {
+            width: 100px;
+        }
+    }
+    
+    
+    @media screen and (max-width: 1024px) {
+        .nav {
+            width: 492px;
+            margin-left: -492px
+        }
+        .nav.fullscreen {
+            margin-left: 0;
+        }
+    }
+    
+    @media screen and (max-width: 426px) {
+        .nav {
+            width: 100%;
+        }
+        .nav-left {
+            width: 100%;
+        }
+    }
+    
+    
+    .nav-right .title-list nav a .post-title, .nav-right .title-list #local-search-result a .post-title {
+        color: #383636;
+    }
+    
+    
+    .nav-right .title-list nav a .post-date, .nav-right .title-list #local-search-result a .post-date {
+        color: #5e5e5f;
+    }
+    
+    
+    .nav-right nav a.hover, #local-search-result a.hover{
+        background-color: #e2e0e0;
+    }
+    
+    
+
+    /*列表样式*/
+    
+
+    /* 背景图样式 */
+    
+    
+
+
+    /*引用块样式*/
+    
+
+    /*文章列表背景图*/
+    
+
+    
+</style>
+
+
+
+
+
+
+
+</html>
