@@ -14,7 +14,7 @@
 <meta property="og:description" content="作用做一个UI面板一般需要五步：  拼面板 声明组件变量 查找组件 监听事件 写业务逻辑  其中1、5是必须要做的2、3、4是重复要做的事UI模块就是把这三步自动化，并负责面板的显示、隐藏、层级、资源加载 我们将模块分为俩个脚本  BasePanel：管一个面板内部的事。控件怎么被找到、事件怎么接上、子类怎么拿到控件 UIMgr：管面板整体的事。面板在哪一层、何时加载、显示、隐藏、复用或销毁  B">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-12-14T15:28:47.000Z">
-<meta property="article:modified_time" content="2026-12-14T15:29:41.917Z">
+<meta property="article:modified_time" content="2026-12-15T15:35:11.644Z">
 <meta property="article:author" content="不急">
 <meta property="article:tag" content="UI管理模块">
 <meta name="twitter:card" content="summary">
@@ -250,7 +250,7 @@
     </div>
 </div>
 <input type="hidden" id="yelog_site_posts_number" value="10">
-<input type="hidden" id="yelog_site_word_count" value="25.3k">
+<input type="hidden" id="yelog_site_word_count" value="25.7k">
 <div style="display: none">
     <span id="busuanzi_value_site_uv"></span>
     <span id="busuanzi_value_site_pv"></span>
@@ -481,12 +481,12 @@
     </div>
     <div class="article-meta">
         
-            发布时间 : <time class="date" title='最后更新: 2026-12-14 23:29:41'>2026-12-14 23:28</time>
+            发布时间 : <time class="date" title='最后更新: 2026-12-15 23:35:11'>2026-12-14 23:28</time>
         
     </div>
     <div class="article-meta">
         
-        <span>字数:357</span>
+        <span>字数:787</span>
         
         
         <span id="busuanzi_container_page_pv">
@@ -505,7 +505,7 @@
     
     <div class="toc-ref">
     
-        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E7%94%A8"><span class="toc-text">作用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#BasePanel"><span class="toc-text">BasePanel</span></a></li></ol>
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E7%94%A8"><span class="toc-text">作用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#BasePanel"><span class="toc-text">BasePanel</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%87%AA%E5%8A%A8%E7%9B%91%E5%90%AC%E4%BA%8B%E4%BB%B6"><span class="toc-text">自动监听事件</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%85%B7%E4%BD%93%E5%AE%9E%E7%8E%B0"><span class="toc-text">具体实现</span></a></li></ol></li></ol></li></ol>
     
 <style>
     .left-col .switch-btn,
@@ -538,6 +538,93 @@
 <h2 id="BasePanel"><a href="#BasePanel" class="headerlink" title="BasePanel"></a>BasePanel</h2><p>1.<strong>命名规则</strong><br>需要代码操控的控件，在编辑器中需要有唯一且有意义的物体名。<br>Unity 自动生成的子对象常叫 <code>Image</code>、<code>Text (TMP)</code>、<code>Label</code>、<code>Background</code> 等。这些对象通常只用于显示，代码不会直接操作，因此用一个 <code>defaultNameList</code> 把它们过滤掉。</p>
 <p>我们声明一个字典 存所有的控件<br><code>protected Dictionary&lt;string, UIBehaviour&gt; controlDic</code><br>其中UIBehaviour 是Button、Slider等一系列控件的父类</p>
 <p>2.<strong>按类型优先查找</strong><br>同一个Obj上可能会同时挂这btn和img。在初始化时我们规定先查btn、tog等交互组件，再查txt、img。<br>由于字典是以字典命名的，第一次存入后，后面再遇到同名物体就会跳过，所以最终保存的是优先级更高的那个组件</p>
+<p><strong>实现代码</strong></p>
+<pre><code class="language-csharp">public abstract class UIBasePanel : MonoBehaviour
+{
+    protected Dictionary&lt;string, UIBehaviour&gt; controlDic = new Dictionary&lt;string, UIBehaviour&gt;();
+
+    private static List&lt;string&gt; defaultNameList = new List&lt;string&gt;()
+    {
+        &quot;Image&quot;,
+        &quot;Text (TMP)&quot;,
+        &quot;RawImage&quot;,
+        &quot;Background&quot;,
+        &quot;Checkmark&quot;,
+        &quot;Label&quot;,
+        &quot;Text (Legacy)&quot;,
+        &quot;Arrow&quot;,
+        &quot;Placeholder&quot;,
+        &quot;Fill&quot;,
+        &quot;Handle&quot;,
+        &quot;Viewport&quot;,
+        &quot;Scrollbar Horizontal&quot;,
+        &quot;Scrollbar Vertical&quot;
+    };
+
+    protected virtual void Awake() {
+        FindChildrenControl&lt;Button&gt;();
+        FindChildrenControl&lt;Toggle&gt;();
+        FindChildrenControl&lt;Slider&gt;();
+        FindChildrenControl&lt;InputField&gt;();
+        FindChildrenControl&lt;ScrollRect&gt;();
+        FindChildrenControl&lt;Dropdown&gt;();
+        FindChildrenControl&lt;Text&gt;();
+        FindChildrenControl&lt;TextMeshProUGUI&gt;();
+        FindChildrenControl&lt;Image&gt;();
+    }
+
+    public abstract void ShowMe();
+    public abstract void HideMe();
+
+    public T GetControl&lt;T&gt;(string name) where T : UIBehaviour
+    {
+        if (controlDic.ContainsKey(name))
+        {
+           T control = controlDic[name] as T;
+            if(control == null) Debug.LogError($&quot;不存在对应名字{name}类型为{typeof(T)}的组件&quot;);
+            return control;
+        }
+        else
+        {
+            Debug.LogError($&quot;不存在对应名字{name}的组件&quot;);
+            return null;
+        }
+    }
+    
+    //按规则得到所有组件
+    private void FindChildrenControl&lt;T&gt;() where T : UIBehaviour
+    {
+       T[] controls = GetComponentsInChildren&lt;T&gt;(true);
+        foreach (T control in controls) 
+        {
+            string controlName = control.gameObject.name;
+
+            //同名物体只记录第一次找到的
+            if (!controlDic.ContainsKey(controlName))
+            {
+                //默认的组件不记录
+                if (!defaultNameList.Contains(controlName))
+                {
+                    controlDic.Add(controlName, control);
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<h3 id="自动监听事件"><a href="#自动监听事件" class="headerlink" title="自动监听事件"></a>自动监听事件</h3><p>既然我们已经通过<code>BasePanel.Awake</code> 遍历了所有控件，知道了每个控件的名字和类型，那不如就在这里一次性完成 事件的监听：</p>
+<ol>
+<li><code>FindChildrenControl&lt;T&gt;</code> 找到控件并存入字典后，判断它是不是 <code>Button</code>、<code>Slider</code> 或 <code>Toggle</code>。</li>
+<li>如果是，就在这个控件上添加监听；监听触发时，把“控件名”和“值”交给一个虚方法。</li>
+<li>子类重写虚方法，用 <code>switch(btnName)</code> 区分是哪个控件，再处理具体逻辑。</li>
+</ol>
+<h4 id="具体实现"><a href="#具体实现" class="headerlink" title="具体实现"></a>具体实现</h4><p>先在BasePanel中增加三个虚方法</p>
+<pre><code class="language-csharp">protected virtual void ClickBtn(string btnName) { }
+
+protected virtual void SliderValueChange(string sliderName, float value) { }
+
+protected virtual void ToggleValueChange(string toggleName, bool value) { }
+</code></pre>
 
       
        <hr><span style="font-style: italic;color: gray;"> 邮件致1074072129@qq.com </span>
