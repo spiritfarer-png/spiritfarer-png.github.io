@@ -14,7 +14,7 @@
 <meta property="og:description" content="作用做一个UI面板一般需要五步：  拼面板 声明组件变量 查找组件 监听事件 写业务逻辑  其中1、5是必须要做的2、3、4是重复要做的事UI模块就是把这三步自动化，并负责面板的显示、隐藏、层级、资源加载 我们将模块分为俩个脚本  BasePanel：管一个面板内部的事。控件怎么被找到、事件怎么接上、子类怎么拿到控件 UIMgr：管面板整体的事。面板在哪一层、何时加载、显示、隐藏、复用或销毁  B">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-12-14T15:28:47.000Z">
-<meta property="article:modified_time" content="2026-12-15T15:35:11.644Z">
+<meta property="article:modified_time" content="2026-12-18T15:11:51.679Z">
 <meta property="article:author" content="不急">
 <meta property="article:tag" content="UI管理模块">
 <meta name="twitter:card" content="summary">
@@ -250,7 +250,7 @@
     </div>
 </div>
 <input type="hidden" id="yelog_site_posts_number" value="10">
-<input type="hidden" id="yelog_site_word_count" value="25.7k">
+<input type="hidden" id="yelog_site_word_count" value="26.8k">
 <div style="display: none">
     <span id="busuanzi_value_site_uv"></span>
     <span id="busuanzi_value_site_pv"></span>
@@ -481,12 +481,12 @@
     </div>
     <div class="article-meta">
         
-            发布时间 : <time class="date" title='最后更新: 2026-12-15 23:35:11'>2026-12-14 23:28</time>
+            发布时间 : <time class="date" title='最后更新: 2026-12-18 23:11:51'>2026-12-14 23:28</time>
         
     </div>
     <div class="article-meta">
         
-        <span>字数:787</span>
+        <span>字数:1.9k</span>
         
         
         <span id="busuanzi_container_page_pv">
@@ -505,7 +505,7 @@
     
     <div class="toc-ref">
     
-        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E7%94%A8"><span class="toc-text">作用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#BasePanel"><span class="toc-text">BasePanel</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%87%AA%E5%8A%A8%E7%9B%91%E5%90%AC%E4%BA%8B%E4%BB%B6"><span class="toc-text">自动监听事件</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%85%B7%E4%BD%93%E5%AE%9E%E7%8E%B0"><span class="toc-text">具体实现</span></a></li></ol></li></ol></li></ol>
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E7%94%A8"><span class="toc-text">作用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#BasePanel"><span class="toc-text">BasePanel</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%87%AA%E5%8A%A8%E7%9B%91%E5%90%AC%E4%BA%8B%E4%BB%B6"><span class="toc-text">自动监听事件</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%85%B7%E4%BD%93%E5%AE%9E%E7%8E%B0"><span class="toc-text">具体实现</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%87%AA%E5%8A%A8%E7%9B%91%E5%90%AC%E4%BA%8B%E4%BB%B6-1"><span class="toc-text">自动监听事件</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%85%B7%E4%BD%93%E5%AE%9E%E7%8E%B0-1"><span class="toc-text">具体实现</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%B5%8B%E8%AF%95"><span class="toc-text">测试</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#UIMgr"><span class="toc-text">UIMgr</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B1%82%E7%BA%A7%E8%A7%84%E5%88%92"><span class="toc-text">层级规划</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%9D%A2%E6%9D%BF%E7%AE%A1%E7%90%86"><span class="toc-text">面板管理</span></a></li></ol>
     
 <style>
     .left-col .switch-btn,
@@ -624,6 +624,178 @@
 protected virtual void SliderValueChange(string sliderName, float value) { }
 
 protected virtual void ToggleValueChange(string toggleName, bool value) { }
+</code></pre>
+<h3 id="自动监听事件-1"><a href="#自动监听事件-1" class="headerlink" title="自动监听事件"></a>自动监听事件</h3><p>既然我们已经通过<code>BasePanel.Awake</code> 遍历了所有控件，知道了每个控件的名字和类型，那不如就在这里一次性完成 事件的监听：</p>
+<ol>
+<li><code>FindChildrenControl&lt;T&gt;</code> 找到控件并存入字典后，判断它是不是 <code>Button</code>、<code>Slider</code> 或 <code>Toggle</code>。</li>
+<li>如果是，就在这个控件上添加监听；监听触发时，把“控件名”和“值”交给一个虚方法。</li>
+<li>子类重写虚方法，用 <code>switch(btnName)</code> 区分是哪个控件，再处理具体逻辑。</li>
+</ol>
+<h4 id="具体实现-1"><a href="#具体实现-1" class="headerlink" title="具体实现"></a>具体实现</h4><p>先在BasePanel中增加三个虚方法</p>
+<pre><code class="language-csharp">protected virtual void ClickBtn(string btnName) { }
+
+protected virtual void SliderValueChange(string sliderName, float value) { }
+
+protected virtual void ToggleValueChange(string toggleName, bool value) { }
+</code></pre>
+<p>在<code>FindChildrenControl&lt;T&gt;</code>里组件添加到字典后，加入if判断给它添加事件监听</p>
+<pre><code class="language-csharp">    //按规则得到所有组件
+    private void FindChildrenControl&lt;T&gt;() where T : UIBehaviour
+    {
+       T[] controls = GetComponentsInChildren&lt;T&gt;(true);
+        foreach (T control in controls) 
+        {
+            string controlName = control.gameObject.name;
+
+            //同名物体只记录第一次找到的
+            if (!controlDic.ContainsKey(controlName))
+            {
+                //默认的组件不记录
+                if (!defaultNameList.Contains(controlName))
+                {
+                    controlDic.Add(controlName, control);
+
+                    //判断组件类型，如果是可交互的就添加监听事件
+                    if (controlDic[controlName] is Button)
+                    {
+                        (controlDic[controlName] as Button).onClick.AddListener(() =&gt;
+                        {
+                            ClickBtn(controlName);
+                        });
+                    }
+                    else if (controlDic[controlName] is Slider)
+                    {
+                        (controlDic[controlName] as Slider).onValueChanged.AddListener((value) =&gt;
+                        {
+                            SliderValueChange(controlName, value);
+                        });
+                    }
+                    else if (controlDic[controlName] is Toggle)
+                    {
+                        (controlDic[controlName] as Toggle).onValueChanged.AddListener((value) =&gt;
+                        {
+                            ToggleValueChange(controlName, value);
+                        });
+                    }
+                }
+            }
+        }
+    }
+</code></pre>
+<h4 id="测试"><a href="#测试" class="headerlink" title="测试"></a>测试</h4><p>如此，具体操作的时候，只要重写三个虚方法，在面板上的组件被操作时就会执行对应逻辑</p>
+<p>如：在一个BeginPanel里重写按钮</p>
+<pre><code class="language-csharp">    protected override void ClickBtn(string btnName)
+    {
+        base.ClickBtn(btnName);
+        switch (btnName) {
+            case &quot;btnStart&quot;:
+                Debug.Log(&quot;开始按钮被带点击&quot;);
+                break;
+            case &quot;btnEnd&quot;:
+                Debug.Log(&quot;结束按钮被带点击&quot;);
+                break;
+        
+        }
+    }
+</code></pre>
+<p>这样开始按钮（btnStart）、结束（btnEnd）被点击时就会执行打印，不用我们另外添加事件逻辑等</p>
+<h2 id="UIMgr"><a href="#UIMgr" class="headerlink" title="UIMgr"></a>UIMgr</h2><p>现在能完成一个面板的UI了，实际开发时往往有很多个面板，这就需要一个UI管理器来管理面板</p>
+<p>UI管理器要完成四个目标：</p>
+<ol>
+<li>统一管理所有面板的显示与隐藏。</li>
+<li>用 Canvas 下的分层对象管理面板的前后关系。</li>
+<li>自动创建 Canvas、EventSystem 这类 UI 基础设施。</li>
+<li>与资源管理整合，支持面板加载。</li>
+</ol>
+<h3 id="层级规划"><a href="#层级规划" class="headerlink" title="层级规划"></a>层级规划</h3><p>主要思路：</p>
+<p>1.在同一个Canvas下，子物体越靠下，渲染的越晚，显示越靠前。借此达到分层作用<br>2.UI摄像机：使用独立的UI摄像机渲染UI<br>3.Canvas和EventSystem：UI面板在任何场景都会显示，因此Canvas和EventSystem对象应该过场景不移除，并且保证唯一性和动态创建</p>
+<p>简单的给面板归个类<br>    Bottom, &#x2F;&#x2F;底层， 放置背景、装饰等<br>    Middle, &#x2F;&#x2F; 中间层，放置主要UI<br>    Top,  &#x2F;&#x2F; 顶层，放置提示、弹窗<br>    System, &#x2F;&#x2F; 系统层，最高层，放置系统级UI（断网提示、Loading…）</p>
+<p>具体源码：</p>
+<pre><code class="language-csharp">public enum E_UILayer
+{
+    Bottom, //底层， 放置背景、装饰等
+    Middle, // 中间层，放置主要UI
+    Top,  // 顶层，放置提示、弹窗
+    System, // 系统层，最高层，放置系统级UI（断网提示、Loading...）
+}
+
+public class UIMgr : SingletonBaseMgr&lt;UIMgr&gt;
+{
+    private Camera uiCamera;
+    private Canvas uiCanvas;
+    private EventSystem uiEventSystem;
+
+    private Transform bottomLayer;
+    private Transform middleLayer;
+    private Transform topLayer;
+    private Transform systemLayer;
+
+    private UIMgr()
+    {
+        //动态创建唯一的Camera 和 EventSystem
+        uiCamera = GameObject.Instantiate(ResMgr.Instance.Load&lt;GameObject&gt;(&quot;Scripts/框架/Scrip/7.UI模块/uiCamera&quot;).GetComponent&lt;Camera&gt;());
+        GameObject.DontDestroyOnLoad(uiCamera.gameObject);//过场景不移除，专门用来渲染UI面板
+
+        //动态创建Canvas
+        uiCanvas = GameObject.Instantiate(ResMgr.Instance.Load&lt;GameObject&gt;(&quot;Scripts/框架/Scrip/7.UI模块/uiCanvass&quot;).GetComponent&lt;Canvas&gt;());
+        uiCanvas.worldCamera = uiCamera;//设置使用的UI摄像机
+        GameObject.DontDestroyOnLoad(uiCanvas.gameObject);//过场景不移除
+    
+        //找到层级父对象
+        bottomLayer = uiCanvas.transform.Find(&quot;Bottom&quot;);
+        middleLayer = uiCanvas.transform.Find(&quot;Middle&quot;);
+        topLayer = uiCanvas.transform.Find(&quot;Top&quot;);
+        systemLayer = uiCanvas.transform.Find(&quot;System&quot;);
+
+        // 动态创建EventSystem
+        uiEventSystem = GameObject.Instantiate(ResMgr.Instance.Load&lt;GameObject&gt;(&quot;UI/EventSystem&quot;)).GetComponent&lt;EventSystem&gt;();
+        GameObject.DontDestroyOnLoad(uiEventSystem.gameObject);
+    }
+
+
+    public Transform GetLayerFather(E_UILayer layer)
+    {
+        switch (layer)
+        {
+            case E_UILayer.Bottom:
+                return bottomLayer;
+                break;
+            case E_UILayer.Middle:
+                return middleLayer;
+                break;
+            case E_UILayer.Top:
+                return topLayer;
+                break;
+            case E_UILayer.System:
+                return systemLayer;
+                break;
+            default:
+                return null;
+        }
+    }
+}
+ 
+</code></pre>
+<h2 id="面板管理"><a href="#面板管理" class="headerlink" title="面板管理"></a>面板管理</h2><p>建一个字典给所有面板存进去</p>
+<p>三个方法：展示面板、隐藏面板、获取面板</p>
+<p>实现代码</p>
+<pre><code class="language-csharp">public void ShowPanel&lt;T&gt;(E_UILayer layer = E_UILayer.Middle, UnityAction&lt;T&gt; callBack = null, bool isSync = false) where T : UIBasePanel
+    {
+        // 获取面板名，预制体资源名必须和面板类名一致
+        string panelName = typeof(T).Name;
+
+        // 已经存在面板
+        if (panelDic.ContainsKey(panelName))
+        {
+            panelDic[panelName].ShowMe();
+            callBack?.Invoke(panelDic[panelName] as T);
+            return;
+        }
+
+        //如果不存在面板，用AB包加载资源
+
+    }
+}
 </code></pre>
 
       
